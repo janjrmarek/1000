@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakout Fieldbook | Historical Chart Study</title>
+<meta name="description" content="Study original Qullamaggie charts and independently annotated failed breakouts.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header class="mast"><span class="mark" aria-hidden="true">◫</span> FIELD NOTES <span class="divider"></span> CHART STUDY</header>
+  <section class="hero">
+    <p class="kicker">HISTORICAL SETUPS / 1999–2026</p>
+    <h1>Breakout <span>Fieldbook</span></h1>
+    <p class="intro">Study the setup first. Then reveal the rest of the chart sequence. Study Qullamaggie’s original examples, independently annotated failures, and charts shared by other traders.</p>
+  </section>
+  <section aria-label="Find and filter setups">
+    <div class="controls">
+      <label class="search"><span>Ticker, year, or date</span><input id="query" type="search" placeholder="Try NVDA or 2020" autocomplete="off"></label>
+      <div class="filters" id="filters" role="group" aria-label="Setup type"></div>
+    </div>
+    <div class="ledger"><h2>Case library</h2><p id="count" role="status"></p></div>
+    <div id="cards" class="cards"></div>
+    <section id="failed" class="failure-section" aria-labelledby="failed-title">
+      <h2 id="failed-title">Failed breakouts</h2>
+      <p>Independent comparison cases, not trades documented by Qullamaggie. Here a failure means price closed above the prior 12-session high, then closed back below that same pivot within five sessions. These selected charts aren’t a backtest.</p>
+      <div id="failed-cards" class="cards"></div>
+    </section>
+    <section id="community" class="community-section" aria-labelledby="community-title">
+      <h2 id="community-title">Community charts</h2>
+      <p>Public examples from traders and educators, credited to their sources. Some charts already show later price action. Inclusion does not mean Qullamaggie traded or endorsed the setup.</p>
+      <div id="community-cards" class="cards"></div>
+    </section>
+    <p id="empty" class="empty" hidden>No matches. Try another ticker, year, or setup type.</p>
+  </section>
+  <footer><p>Original setup charts: <a href="https://qullamaggie.com/my-3-timeless-setups-that-have-made-me-tens-of-millions/" target="_blank" rel="noopener noreferrer">Qullamaggie’s setup lesson</a>. Historical teaching examples, not a representative sample or a backtest. Some original opening charts already show part of the move. Failed-breakout charts are drawn from historical daily prices and volume. Community cases link to their original discussions or slides.</p></footer>
+</main>
+<dialog id="detail" aria-labelledby="case-title">
+  <div class="detail-head"><div><p id="case-meta" class="kicker"></p><h2 id="case-title"></h2></div><button id="close" class="secondary" aria-label="Close study view">Close</button></div>
+  <p id="prompt" class="prompt"></p>
+  <div id="initial"></div>
+  <button id="reveal" class="primary" aria-expanded="false" aria-controls="follow">Reveal later charts</button>
+  <div id="follow" hidden></div>
+  <div class="detail-foot"><button id="prev" class="secondary">Previous case</button><button id="next" class="secondary">Next case</button></div>
+</dialog>
+</body>
+</html>
