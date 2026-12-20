@@ -16,7 +16,7 @@
     <h1>Breakout <span>Fieldbook</span></h1>
     <p class="intro">Study the setup first. Then reveal the rest of the chart sequence. Study Qullamaggie’s original examples, independently annotated failures, and charts shared by other traders.</p>
   </section>
-  <p><a href="./3-year-winners.html">Explore the 100 three-year winners →</a></p>
+  <p><a href="#three-year-winners">Jump to the top 100 three-year winners ↓</a></p>
   <section aria-label="Find and filter setups">
     <div class="controls">
       <label class="search"><span>Ticker, year, or date</span><input id="query" type="search" placeholder="Try NVDA or 2020" autocomplete="off"></label>
@@ -36,6 +36,16 @@
     </section>
     <p id="empty" class="empty" hidden>No matches. Try another ticker, year, or setup type.</p>
   </section>
+  <section id="three-year-winners" class="community-section" aria-labelledby="three-year-title" style="margin:2.4rem 0">
+    <h2 id="three-year-title">Top 100 three-year winners</h2>
+    <p>Ranked U.S.-listed stocks from December 2023 to December 2026. Browse all 100 weekly and daily charts, including 71 breakout candidates with later sessions you can reveal.</p>
+    <details id="winners-disclosure" style="margin:.9rem 0">
+      <summary style="cursor:pointer;font-weight:650;padding:.65rem 0">Browse the ranking and charts</summary>
+      <iframe id="winners-frame" data-src="./3-year-winners.html" title="Three-year winners: ranking and interactive charts" style="display:block;border:0;width:100%;height:640px;margin:.65rem 0 0" hidden></iframe>
+    </details>
+    <p><a href="./3-year-winners.html">Open full-page view</a> · <a href="./3-year-winners.csv" download>Download ranking CSV</a></p>
+    <noscript><p>Open the full-page view to use the interactive charts.</p></noscript>
+  </section>
   <footer><p>Original setup charts: <a href="https://qullamaggie.com/my-3-timeless-setups-that-have-made-me-tens-of-millions/" target="_blank" rel="noopener noreferrer">Qullamaggie’s setup lesson</a>. Historical teaching examples, not a representative sample or a backtest. Some original opening charts already show part of the move. Failed-breakout charts are drawn from historical daily prices and volume. Community cases link to their original discussions or slides.</p></footer>
 </main>
 <dialog id="detail" aria-labelledby="case-title">
@@ -46,5 +56,40 @@
   <div id="follow" hidden></div>
   <div class="detail-foot"><button id="prev" class="secondary">Previous case</button><button id="next" class="secondary">Next case</button></div>
 </dialog>
+<script>
+(() => {
+  const details = document.getElementById('winners-disclosure');
+  const frame = document.getElementById('winners-frame');
+  function loadWinners() {
+    if (!details.open || frame.hasAttribute('src')) return;
+    frame.hidden = false;
+    frame.src = frame.dataset.src;
+  }
+  frame.addEventListener('load', () => {
+    if (!frame.hasAttribute('src')) return;
+    const doc = frame.contentDocument;
+    const content = doc?.querySelector('main');
+    if (!content) return;
+    const css = doc.createElement('style');
+    css.textContent = 'body{background:transparent}main{max-width:none;padding:0 2px 12px!important;overflow-wrap:anywhere}main > a:first-child, main > .eyebrow, main > h1{display:none}main > p:first-of-type{margin-top:0}';
+    doc.head.append(css);
+    const resize = () => {
+      if (details.open) frame.style.height = (Math.ceil(content.getBoundingClientRect().height) + 3) + 'px';
+    };
+    new ResizeObserver(resize).observe(content);
+    details.addEventListener('toggle', resize);
+    resize();
+  });
+  details.addEventListener('toggle', loadWinners);
+  function openFromAnchor() {
+    if (location.hash === '#three-year-winners') {
+      details.open = true;
+      loadWinners();
+    }
+  }
+  window.addEventListener('hashchange', openFromAnchor);
+  openFromAnchor();
+})();
+</script>
 </body>
 </html>
