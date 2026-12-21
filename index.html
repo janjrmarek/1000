@@ -6,7 +6,7 @@
 <title>Breakout Fieldbook | Historical Chart Study</title>
 <meta name="description" content="Study original Qullamaggie charts and independently annotated failed breakouts.">
 <link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<script src="app.js?v=ep-lesson-2021" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -16,7 +16,7 @@
     <h1>Breakout <span>Fieldbook</span></h1>
     <p class="intro">Study the setup first. Then reveal the rest of the chart sequence. Study Qullamaggie’s original examples, independently annotated failures, and charts shared by other traders.</p>
   </section>
-  <p><a href="#three-year-winners">Jump to the top 100 three-year winners ↓</a></p>
+  <p><a href="#episodic-pivot-lesson">Episodic pivot lesson ↓</a> · <a href="#three-year-winners">Top 100 three-year winners ↓</a></p>
   <section aria-label="Find and filter setups">
     <div class="controls">
       <label class="search"><span>Ticker, year, or date</span><input id="query" type="search" placeholder="Try NVDA or 2020" autocomplete="off"></label>
@@ -24,6 +24,19 @@
     </div>
     <div class="ledger"><h2>Case library</h2><p id="count" role="status"></p></div>
     <div id="cards" class="cards"></div>
+    <section id="episodic-pivot-lesson" class="community-section" aria-labelledby="ep-title">
+      <h2 id="ep-title">Episodic pivots: Qullamaggie’s 2021 lesson</h2>
+      <p>Six studies from <a href="https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/" target="_blank" rel="noopener noreferrer">Kristjan Kullamägi’s original lesson</a>. Study the gap, volume, and catalyst first. Five stocks have a later chart to reveal; AFRM has one annotated chart that already shows what happened next. The source’s daily charts don’t verify intraday entries.</p>
+      <div id="ep-lesson-cards" class="cards"></div>
+      <details>
+        <summary>VXF market benchmark (not a setup)</summary>
+        <p>Qullamaggie used the Vanguard Extended Market ETF as a comparison for the same period. It isn’t a company or an episodic-pivot trade.</p>
+        <figure>
+          <a href="https://qullamaggie.com/wp-content/uploads/2021/11/vxf-1024x966.png" target="_blank" rel="noopener noreferrer"><img style="max-width:100%;height:auto" src="https://qullamaggie.com/wp-content/uploads/2021/11/vxf-1024x966.png" alt="Original VXF daily benchmark chart from the 2021 episodic pivot lesson" loading="lazy" referrerpolicy="no-referrer" width="1024" height="966"></a>
+          <figcaption>Qullamaggie’s VXF benchmark chart · Click to open full size</figcaption>
+        </figure>
+      </details>
+    </section>
     <section id="failed" class="failure-section" aria-labelledby="failed-title">
       <h2 id="failed-title">Failed breakouts</h2>
       <p>Independent comparison cases, not trades documented by Qullamaggie. Here a failure means price closed above the prior 12-session high, then closed back below that same pivot within five sessions. These selected charts aren’t a backtest.</p>
