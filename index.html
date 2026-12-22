@@ -7,12 +7,13 @@
 <meta name="description" content="Study original Qullamaggie charts and independently annotated failed breakouts.">
 <link rel="stylesheet" href="style.css">
 <script src="charlie-data.js?v=1" defer></script>
-<script src="app.js?v=fmd-166-commentary" defer></script>
+<script src="uploaded-data.js?v=1" defer></script>
+<script src="app.js?v=uploaded-74" defer></script>
 <style>
 .source-control{min-width:min(100%,190px);max-width:240px}
 .source-control select{width:100%;font:inherit}
 .charlie-no-thumb{display:grid;place-items:center;background:var(--panel2);color:var(--muted);font-size:.9rem}
-#case-more-wrap[hidden],#charlie-description[hidden],#reveal[hidden]{display:none}
+#upload-more-wrap[hidden],#upload-description[hidden],#case-more-wrap[hidden],#charlie-description[hidden],#reveal[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -27,11 +28,13 @@
   <section id="case-library" aria-label="Find and filter setups">
     <div class="controls">
       <label class="search"><span>Ticker, year, or date</span><input id="query" type="search" placeholder="Try NVDA or 2020" autocomplete="off"></label>
-      <label class="search source-control"><span>Source</span><select id="case-source" class="secondary"><option value="all">All sources</option><option value="charlie">@traderCharlieM (Notion)</option><option value="fmd">FewMoreDays · Stream 166</option><option value="other">Other Fieldbook studies</option></select></label>
+      <label class="search source-control"><span>Source</span><select id="case-source" class="secondary"><option value="all">All sources</option><option value="charlie">@traderCharlieM (Notion)</option><option value="fmd">FewMoreDays · Stream 166</option><option value="upload">Uploaded charts</option><option value="other">Other Fieldbook studies</option></select></label>
       <div class="filters" id="filters" role="group" aria-label="Setup type"></div>
     </div>
     <div id="episodic-pivot-lesson" class="ledger"><h2>Case library</h2><p id="count" role="status"></p></div>
     <div id="cards" class="cards"></div>
+    <p id="upload-more-wrap" hidden><button id="upload-more" class="secondary" type="button">Show more uploaded charts</button></p>
+    <p id="upload-description" class="credit" hidden>Historical screenshots from the uploaded batch. Dates follow the file labels; charts may include later price action. Inclusion does not establish that Qullamaggie traded the setup.</p>
     <p id="case-more-wrap" hidden><button id="case-more" class="secondary" type="button">Show more cases</button></p>
     <p id="charlie-description" class="credit" hidden>Historical setup charts collected by <a href="https://puzzled-savory-63c.notion.site/eec50803b0ab4d02af7a66b816af51a3?v=8f130adc15a4451694742c6eca9f4926">@traderCharlieM</a>. Ticker, date and setup tags follow the original database. These are selected examples, not a trade log or backtest.</p>
     <details id="ep-lesson-notes" style="margin-top:1rem">
