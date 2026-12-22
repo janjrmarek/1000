@@ -6,7 +6,14 @@
 <title>Breakout Fieldbook | Historical Chart Study</title>
 <meta name="description" content="Study original Qullamaggie charts and independently annotated failed breakouts.">
 <link rel="stylesheet" href="style.css">
-<script src="app.js?v=merged-case-library" defer></script>
+<script src="charlie-data.js?v=1" defer></script>
+<script src="app.js?v=charlie-128" defer></script>
+<style>
+.source-control{min-width:min(100%,190px);max-width:240px}
+.source-control select{width:100%;font:inherit}
+.charlie-no-thumb{display:grid;place-items:center;background:var(--panel2);color:var(--muted);font-size:.9rem}
+#case-more-wrap[hidden],#charlie-description[hidden],#reveal[hidden]{display:none}
+</style>
 </head>
 <body>
 <main class="shell">
@@ -20,10 +27,13 @@
   <section id="case-library" aria-label="Find and filter setups">
     <div class="controls">
       <label class="search"><span>Ticker, year, or date</span><input id="query" type="search" placeholder="Try NVDA or 2020" autocomplete="off"></label>
+      <label class="search source-control"><span>Source</span><select id="case-source" class="secondary"><option value="all">All sources</option><option value="charlie">@traderCharlieM (Notion)</option><option value="other">Other Fieldbook studies</option></select></label>
       <div class="filters" id="filters" role="group" aria-label="Setup type"></div>
     </div>
     <div id="episodic-pivot-lesson" class="ledger"><h2>Case library</h2><p id="count" role="status"></p></div>
     <div id="cards" class="cards"></div>
+    <p id="case-more-wrap" hidden><button id="case-more" class="secondary" type="button">Show more cases</button></p>
+    <p id="charlie-description" class="credit" hidden>Historical setup charts collected by <a href="https://puzzled-savory-63c.notion.site/eec50803b0ab4d02af7a66b816af51a3?v=8f130adc15a4451694742c6eca9f4926">@traderCharlieM</a>. Ticker, date and setup tags follow the original database. These are selected examples, not a trade log or backtest.</p>
     <details id="ep-lesson-notes" style="margin-top:1rem">
       <summary>2021 episodic pivot lesson notes and VXF benchmark</summary>
       <p>Six studies from <a href="https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/" target="_blank" rel="noopener noreferrer">Kristjan Kullamägi’s original lesson</a>. Study the gap, volume, and catalyst first. Five stocks have a later chart to reveal; AFRM has one annotated chart that already shows what happened next. The source’s daily charts don’t verify intraday entries.</p>

@@ -1,5 +1,5 @@
 'use strict';
-const groups = ['All setups','Breakout','Episodic pivot','Parabolic short','Parabolic long','Failed breakout','Community'];
+const groups = ['All setups','Breakout','Episodic pivot','Parabolic short','Parabolic long','Failed breakout','Community','IPO study','Chart example'];
 const cases = [
  {ticker:'TSLA', year:'2020', type:1, start:1, end:2, paired:true, note:'Find the upper edge of the consolidation. Where does the range start getting tighter?'},
  {ticker:'MNKD', year:'2013', type:1, start:3, end:4, paired:true, note:'Mark the highs of the base and look at how the lows evolve before price leaves the range.'},
@@ -19,27 +19,83 @@ const embeddedRedditCharts = {"reddit-gdyn-setup.svg": "data:image/svg+xml;base6
 const $ = id => document.getElementById(id);
 const library = $('cards'), query = $('query'), filters = $('filters'), detail = $('detail');
 cases.push(...[{"ticker": "TEAM", "aka": "Atlassian", "sector": "Technology Services", "industry": "Packaged Software", "year": "2021", "type": 2, "epLesson": true, "start": "https://qullamaggie.com/wp-content/uploads/2021/11/team1-1024x969.png", "end": "https://qullamaggie.com/wp-content/uploads/2021/11/team2-1024x964.png", "note": "Compare the volume on the gap with the preceding sessions. Where does price first pause after the repricing?", "resolution": "The later snapshot makes it easier to compare the first pullback with the original gap.", "credit": "Kristjan Kullamägi / Qullamaggie", "source": "https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/"}, {"ticker": "LC", "aka": "LendingClub", "sector": "Finance", "industry": "Regional Banks", "year": "2021", "type": 2, "epLesson": true, "start": "https://qullamaggie.com/wp-content/uploads/2021/11/lc1-1024x967.png", "end": "https://qullamaggie.com/wp-content/uploads/2021/11/lc2-1024x963.png", "note": "The first chart annotates LendingClub’s Q2 earnings surprise. Compare the gap-day volume with the prior base.", "resolution": "The second chart adds the Q3 report. Separate the follow-through from Q2 from the fresh move on Q3 earnings.", "credit": "Kristjan Kullamägi / Qullamaggie", "source": "https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/"}, {"ticker": "ASAN", "aka": "Asana", "sector": "Technology Services", "industry": "Packaged Software", "year": "2021", "type": 2, "epLesson": true, "start": "https://qullamaggie.com/wp-content/uploads/2021/11/asan1-1024x964.png", "end": "https://qullamaggie.com/wp-content/uploads/2021/11/asan2-1024x961.png", "note": "Mark the range before the gap and compare the gap-day volume with normal sessions.", "resolution": "The later chart includes the subsequent run and another earnings annotation. Treat it as a review, not information you had at the first gap.", "credit": "Kristjan Kullamägi / Qullamaggie", "source": "https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/"}, {"ticker": "UPST", "aka": "Upstart", "sector": "Finance", "industry": "Finance/Rental/Leasing", "year": "2021", "type": 2, "epLesson": true, "start": "https://qullamaggie.com/wp-content/uploads/2021/11/upst1-1024x962.png", "end": "https://qullamaggie.com/wp-content/uploads/2021/11/upst2-1024x965.png", "note": "The first chart marks multiple earnings episodes. Identify the first gap and distinguish it from the later gaps.", "resolution": "Compare the follow-through after the first earnings gap with what happened after the stock had already advanced.", "credit": "Kristjan Kullamägi / Qullamaggie", "source": "https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/"}, {"ticker": "AMBA", "aka": "Ambarella", "sector": "Electronic Technology", "industry": "Semiconductors", "year": "2021", "type": 2, "epLesson": true, "start": "https://qullamaggie.com/wp-content/uploads/2021/11/amba1-1024x964.png", "end": "https://qullamaggie.com/wp-content/uploads/2021/11/amba2-1024x964.png", "note": "Compare the gap and volume with the stock’s earlier range. Where would a return into that range change your read?", "resolution": "Use the later chart to compare how price consolidated with how it reacted on the initial gap.", "credit": "Kristjan Kullamägi / Qullamaggie", "source": "https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/"}, {"ticker": "AFRM", "aka": "Affirm", "sector": "Finance", "industry": "Finance/Rental/Leasing", "year": "2021", "type": 2, "epLesson": true, "start": "https://qullamaggie.com/wp-content/uploads/2021/11/afrm-1024x976.png", "end": null, "note": "The source provides one chart showing both 2021 catalysts, so later price action is already visible.", "resolution": "Qullamaggie reported being stopped out on both attempts: first after the Amazon partnership news, then after earnings. The later advance does not turn those reported trades into winners.", "credit": "Kristjan Kullamägi / Qullamaggie", "source": "https://qullamaggie.com/how-to-master-a-setup-episodic-pivots/"}]);
-let group = 0, active = null, visible = [], opener = null;
+const charlieCases=Array.isArray(window.charlieCases)?window.charlieCases:[];
+cases.push(...charlieCases);
+window.charlieCharts=Object.create(null);
+const charlieLoads=new Map();
+const sourceFilter=$('case-source'), pageSize=24;
+let group = 0, active = null, visible = [], opener = null, charlieLimit=pageSize;
+function refreshResults(){charlieLimit=pageSize;render();}
+function loadCharliePack(pack){
+ if(window.charlieCharts[pack])return Promise.resolve(window.charlieCharts[pack]);
+ if(!charlieLoads.has(pack)){
+  const p=new Promise((resolve,reject)=>{
+   const s=document.createElement('script');
+   s.src='charlie-charts-'+pack+'.js?v=1';
+   s.onload=()=>window.charlieCharts[pack]?resolve(window.charlieCharts[pack]):reject(new Error('Missing chart data'));
+   s.onerror=()=>reject(new Error('Chart download failed'));
+   document.head.append(s);
+  });
+  p.catch(()=>charlieLoads.delete(pack));
+  charlieLoads.set(pack,p);
+ }
+ return charlieLoads.get(pack);
+}
+function charlieFigure(c,image,label){
+ const alt=esc(c.ticker+' '+(c.date||c.year)+': '+label);
+ return `<figure data-charlie-image="${esc(image.key)}"><a href="${esc(c.source)}" target="_blank" data-chart-open rel="noopener noreferrer" aria-label="Open full-size ${alt}"><img alt="${alt}"></a><figcaption>${esc(label)} <span role="status">· Loading chart…</span></figcaption></figure>`;
+}
+function renderCharlieCharts(c,container){
+ const figures=[...container.querySelectorAll('[data-charlie-image]')];
+ if(!figures.length)return;
+ loadCharliePack(c.pack).then(pack=>{
+  for(const f of figures){
+   if(!f.isConnected)continue;
+   const data=pack[f.dataset.charlieImage];
+   if(!data){f.querySelector('[role=status]').textContent='· Open the original Notion case';continue;}
+   const uri='data:image/webp;base64,'+data;
+   f.querySelector('img').src=uri;
+   f.querySelector('a').href=uri;
+   f.querySelector('[role=status]').textContent='· Tap chart for full size';
+  }
+ }).catch(()=>{
+  for(const f of figures)if(f.isConnected)f.querySelector('[role=status]').textContent='· Chart unavailable here. Open the original Notion case.';
+ });
+}
 const src = i => typeof i === 'string' && i.startsWith('https://qullamaggie.com/wp-content/uploads/2021/11/') ? i : embeddedRedditCharts[i] || 'charts/' + (typeof i === 'number' ? String(i).padStart(2,'0') + '.png' : i);
 const esc = str => String(str).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 $('community').querySelector('p').textContent = 'Public examples from traders and educators. Reddit cards link to their source and distinguish watchlist ideas, chart reconstructions and self-reported trades. Inclusion does not mean Qullamaggie traded or endorsed the setup.';
 $('community-cards').insertAdjacentHTML('afterend', "<details style=\"margin:1.2rem 0\"><summary>More r/qullamaggie threads reviewed</summary><p>These have useful discussion but no verified matching chart sequence here. This is a curated index, not a complete subreddit archive.</p><ul><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1058cd5/\" target=\"_blank\" rel=\"noopener noreferrer\">PDSB / EVER / HLX, 2023</a> · Watchlist discussion; the PDSB level was a watch, not a reported trade.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1d75je1/\" target=\"_blank\" rel=\"noopener noreferrer\">NVAX, 2024</a> · A high-volume flag discussion, including early shakeouts.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1dtjuka/\" target=\"_blank\" rel=\"noopener noreferrer\">BOOT, 2024</a> · A watchlist submission with a chart in the thread.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1dzy646/\" target=\"_blank\" rel=\"noopener noreferrer\">GATO, 2024</a> · A historical exercise; the contributor did not report taking the trade.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1mdty73/\" target=\"_blank\" rel=\"noopener noreferrer\">QS, 2025</a> · An episodic-pivot discussion focused on the Cobra separator catalyst.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1szt3mo/\" target=\"_blank\" rel=\"noopener noreferrer\">RKLB / CRWV / IREN / MU, 2026</a> · An April rally discussion with self-reported exits, not a verified trade log.</li></ul></details>");
 const plural = (n, one, many) => n === 1 ? one : many;
 groups.forEach((name,i)=>{
+ if(i===8&&!charlieCases.some(c=>c.type===8))return;
  const b = document.createElement('button');
  b.type='button'; b.textContent=name; b.setAttribute('aria-pressed',String(i===0));
- b.addEventListener('click',()=>{group=i;render();});
+ b.addEventListener('click',()=>{group=i;refreshResults();});
  filters.append(b);
 });
 function render(){
  const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
- visible=cases.filter(c=>(!group||c.type===group)&&terms.every(t=>[c.ticker,c.aka,c.year,c.date,c.kind,c.credit,c.sector,c.industry,groups[c.type],c.epLesson?'2021 lesson':''].join(' ').toLowerCase().includes(t)));
- const section=c=>c.type<5?0:c.type;
+ const mode=sourceFilter.value;
+ const matches=cases.filter(c=>(mode==='all'||(mode==='charlie')===!!c.charlie)&&
+  (!group||c.type===group||(group===7&&c.charlie&&c.tags.includes('IPO')))&&
+  terms.every(t=>[c.ticker,c.aka,c.year,c.date,c.kind,c.credit,c.sector,c.industry,groups[c.type],c.epLesson?'2021 lesson':'',c.charlie?'notion charliem':''].join(' ').toLowerCase().includes(t)));
+ let imported=0;
+ visible=matches.filter(c=>!c.charlie||++imported<=charlieLimit);
+ const section=c=>c.charlie?1:c.type<5?0:c.type;
  visible.sort((a,b)=>section(a)-section(b));
+ $('case-more-wrap').hidden=imported<=charlieLimit;
+ $('case-more').textContent='Show '+Math.min(pageSize,Math.max(0,imported-charlieLimit))+' more traderCharlieM cases';
+ $('charlie-description').hidden=!imported;
  [...filters.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===group)));
- $('count').textContent=visible.length+' '+plural(visible.length,'case','cases');
- const card=c=>`<button class="card" type="button" data-case="${c.start}" aria-label="Study ${esc(c.ticker)}, ${esc(c.date||c.year)}, ${esc(groups[c.type])}"><span class="card-top"><span class="symbol">${esc(c.ticker)}</span><span class="year">${esc(c.date||c.year)}</span></span><img class="thumb" src="${esc(src(c.start))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="card-bottom"><span>${esc(c.epLesson?'EP · 2021 lesson':c.kind||groups[c.type])}</span><span class="action">Study setup</span></span></button>`;
- library.innerHTML=visible.filter(c=>c.type<5).map(card).join('');
+ $('count').textContent=matches.length+' '+plural(matches.length,'case','cases')+(visible.length<matches.length?' · '+visible.length+' shown':'');
+ function card(c){
+  const thumb=c.charlie?
+   (c.thumb?`<img class="thumb" src="data:image/webp;base64,${c.thumb}" alt="" loading="lazy">`:'<span class="thumb charlie-no-thumb">View original case</span>'):
+   `<img class="thumb" src="${esc(src(c.start))}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+  return `<button class="card" type="button" data-case="${esc(c.start)}" aria-label="Study ${esc(c.ticker)}, ${esc(c.date||c.year)}, ${esc((c.charlie?c.kind:groups[c.type])+(c.variant?' · source version '+c.variant:''))}"><span class="card-top"><span class="symbol">${esc(c.ticker)}</span><span class="year">${esc(c.date||c.year)}</span></span>${thumb}<span class="card-bottom"><span>${esc((c.epLesson?'EP · 2021 lesson':c.kind||groups[c.type])+(c.variant?' · v'+c.variant.split(' ')[0]:''))}</span><span class="action">${c.charlie?'@traderCharlieM':'Study setup'}</span></span></button>`;
+ }
+ library.innerHTML=visible.filter(c=>c.type<5||c.charlie).map(card).join('');
  $('ep-lesson-notes').hidden=!visible.some(c=>c.epLesson);
  $('failed-cards').innerHTML=visible.filter(c=>c.type===5).map(card).join('');
  $('community-cards').innerHTML=visible.filter(c=>c.type===6).map(card).join('');
@@ -52,6 +108,7 @@ function figure(c,i,label){
  return `<figure><a href="${esc(src(i))}" target="_blank" data-chart-open rel="noopener" aria-label="Open full-size ${alt} in a new tab"><img src="${esc(src(i))}" alt="${alt}" referrerpolicy="no-referrer"></a><figcaption>${esc(label)} · Tap chart for full size</figcaption></figure>`;
 }
 function revealLabel(c){
+ if(c.charlie)return c.images.length>2?'Reveal follow-up charts':'Reveal follow-up chart';
  if(c.type===6) return c.revealLabel || (c.ticker==='IOVA'?'Show alternate pivot':c.end?'Reveal later sessions':'Show study notes');
  if(c.type===5) return 'Reveal outcome';
  if(c.epLesson) return c.end?'Reveal later chart':'Show trade notes';
@@ -59,16 +116,23 @@ function revealLabel(c){
 }
 function show(c){
  active=c;
- $('case-meta').textContent=(c.kind||groups[c.type])+' / '+(c.date||c.year);
+ $('case-meta').textContent=(c.kind||groups[c.type])+' / '+(c.date||c.year)+(c.variant?' / Source version '+c.variant:'');
  $('case-title').textContent=c.ticker;
- $('prompt').textContent=c.note;
- $('initial').innerHTML=figure(c,c.start,c.initialLabel || (c.epLesson?(c.end?'Earlier chart from the lesson':'Original annotated chart (includes later price action)'):c.type===6?(c.ticker==='CORT'?'Daily reconstruction':'Contributor’s chart'):c.type===5?'Through the breakout session':c.paired?'Before the breakout':'First chart in the source sequence'));
+ $('prompt').textContent=c.charlie?'Study the first chart before revealing the follow-up. Images retain their order in the Notion case.':c.note;
+ if(c.charlie){
+  const first=c.images[0];
+  $('initial').innerHTML=`<p class="credit">${c.aka?esc(c.aka)+' · ':''}Sector: ${esc(c.sector||'Not verified')} · Industry: ${esc(c.industry||'Not verified')}${c.taxonomy?` · <a href="${esc(c.taxonomy)}" target="_blank" rel="noopener noreferrer">TradingView classification</a>`:''}<br>@traderCharlieM · <a href="${esc(c.source)}" target="_blank" rel="noopener noreferrer">Original Notion case</a>${c.tweet?` · <a href="${esc(c.tweet)}" target="_blank" rel="noopener noreferrer">Original post</a>`:''}</p>`+
+   (first?charlieFigure(c,first,first.position===1?'First chart in the original case':'Only available chart (source position '+first.position+')'):'<p class="outcome">No chart file was available for import. Use the original case link.</p>')+
+   (c.expected>c.images.length?'<p class="credit">Some source images were unavailable. The original case is linked above.</p>':'');
+  renderCharlieCharts(c,$('initial'));
+ } else $('initial').innerHTML=figure(c,c.start,c.initialLabel || (c.epLesson?(c.end?'Earlier chart from the lesson':'Original annotated chart (includes later price action)'):c.type===6?(c.ticker==='CORT'?'Daily reconstruction':'Contributor’s chart'):c.type===5?'Through the breakout session':c.paired?'Before the breakout':'First chart in the source sequence'));
  if(c.epLesson) $('initial').insertAdjacentHTML('afterbegin',
   `<p class="credit">${esc(c.aka)} · Sector: ${esc(c.sector)} · Industry: ${esc(c.industry)}<br>${esc(c.credit)} · <a href="${esc(c.source)}" target="_blank" rel="noopener noreferrer">Original lesson</a></p>`);
  if(c.type===6) $('initial').insertAdjacentHTML('beforeend',
   `<p class="credit">${esc(c.credit)} · <a href="${esc(c.source)}" target="_blank" rel="noopener noreferrer">Original source</a>${c.assetSource?` · <a href="${esc(c.assetSource)}" target="_blank" rel="noopener noreferrer">${esc(c.assetLabel || (c.ticker==='CORT'?'Daily price data':'Original chart'))}</a>`:''}</p>`);
  $('follow').hidden=true; $('follow').replaceChildren();
  $('reveal').setAttribute('aria-expanded','false');
+ $('reveal').hidden=!!c.charlie&&c.images.length<2;
  $('reveal').textContent=revealLabel(c);
  const at=visible.indexOf(c);
  $('prev').disabled=at<=0; $('next').disabled=at>=visible.length-1;
@@ -85,7 +149,14 @@ function openCard(e){
 library.addEventListener('click',openCard);
 $('failed-cards').addEventListener('click',openCard);
 $('community-cards').addEventListener('click',openCard);
-query.addEventListener('input',render);
+query.addEventListener('input',refreshResults);
+sourceFilter.addEventListener('change',()=>{group=0;refreshResults();});
+$('case-more').addEventListener('click',()=>{
+ const start=library.children.length;
+ charlieLimit+=pageSize;render();
+ library.children[start]?.focus();
+});
+if(new URLSearchParams(location.search).get('source')==='charlie')sourceFilter.value='charlie';
 $('close').addEventListener('click',()=>detail.close());
 detail.addEventListener('close',()=>opener?.focus());
 $('prev').addEventListener('click',()=>{const c=visible[visible.indexOf(active)-1];if(c)show(c);});
@@ -96,19 +167,20 @@ $('reveal').addEventListener('click',()=>{
   follow.hidden=true;follow.replaceChildren();button.setAttribute('aria-expanded','false');
   button.textContent=revealLabel(c);return;
  }
- follow.innerHTML=c.epLesson?
+ follow.innerHTML=c.charlie?c.images.slice(1).map((im,i)=>charlieFigure(c,im,'Follow-up chart '+(i+1))).join(''):c.epLesson?
   (c.end?figure(c,c.end,'Later chart from the lesson'):'')+`<p class="outcome">${esc(c.resolution)}</p>`:c.type===6?
   (c.end?figure(c,c.end,c.followLabel || (c.ticker==='IOVA'?'Alternate pivot markup':'Next eight sessions')):'')+
   `<p class="outcome">${esc(c.resolution)}${c.extraSource?` <a href="${esc(c.extraSource)}" target="_blank" rel="noopener noreferrer">Open alternate original chart</a>.`:''}</p>`:c.type===5?figure(c,c.end,'What happened next')+
   `<p class="outcome">${esc(c.resolution)} <a href="${esc(c.source)}" target="_blank" rel="noopener noreferrer">Historical data</a>.</p>`:Array.from({length:c.end-c.start},(_,j)=>figure(c,c.start+j+1,c.paired?'After the breakout':`Later chart ${j+1} of ${c.end-c.start}`)).join('');
+ if(c.charlie)renderCharlieCharts(c,follow);
  follow.hidden=false;button.setAttribute('aria-expanded','true');button.textContent=(c.type===6||(c.epLesson&&!c.end))?'Hide details':'Hide revealed charts';
 });
 detail.addEventListener('click', e=>{
  const a=e.target.closest('a[data-chart-open]');
- if(!a || !a.href.startsWith('data:image/svg+xml;base64,'))return;
+ if(!a || !/^data:image\/(svg\+xml|webp);base64,/.test(a.href))return;
  e.preventDefault();
  const bytes=Uint8Array.from(atob(a.href.split(',')[1]), c=>c.charCodeAt(0));
- const url=URL.createObjectURL(new Blob([bytes],{type:'image/svg+xml'}));
+ const url=URL.createObjectURL(new Blob([bytes],{type:a.href.startsWith('data:image/webp')?'image/webp':'image/svg+xml'}));
  window.open(url,'_blank','noopener,noreferrer');
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 });
