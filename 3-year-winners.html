@@ -6,26 +6,30 @@
 .grid td.company{white-space:normal;min-width:110px;max-width:260px}.grid th.gain,.grid td.gain{text-align:right;white-space:nowrap}.grid td.gain{color:var(--green);font-variant-numeric:tabular-nums}.grid td.class-col{white-space:normal;max-width:180px}.class-inline{display:none}.stock-facts{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;margin:.5rem 0 1rem;color:var(--soft)}.stock-facts span{white-space:normal}
 @media(max-width:760px){.grid th.class-col,.grid td.class-col,.grid th.setup-col,.grid td.setup-col{display:none}.class-inline{display:block;color:var(--soft);margin-top:.3rem;font-size:.82rem;line-height:1.35}.class-inline span{display:block}.grid td.company{max-width:none}.stock-facts{gap:.3rem .8rem}}
 @media(max-width:550px){.grid td.gain,.grid th.gain{display:table-cell}}
+
+.winner-case{border-top:1px solid var(--line);padding:1rem 0;scroll-margin-top:1rem}
+.winner-case h3{margin:.2rem 0}.winner-case .gain{color:var(--green)}
+.winner-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.winner-pair figure{margin:0;min-width:0}.winner-pair figcaption{font-size:.88rem;color:var(--soft);padding:.45rem 0}
+.winner-pair img{display:block;width:100%;aspect-ratio:900/432;background:#0a1423;border-radius:.45rem}
+.winner-pair svg text{font-family:system-ui,sans-serif}
+@media(max-width:700px){.winner-pair{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main>
 <a href="./">← Breakout Fieldbook</a>
 <p class="eyebrow">FIELD NOTES / HISTORICAL CHART STUDY</p><h1>Three-year winners</h1>
-<p>100 screened U.S.-listed stocks, ranked by split-adjusted closing-price change from <strong>Dec. 18, 2023 to Dec. 18, 2026</strong>. Start with the full move on the weekly chart, then switch to the daily view to study the base and breakout.</p>
+<p>100 screened U.S.-listed stocks, ranked by split-adjusted closing-price change from <strong>Dec. 18, 2023 to Dec. 18, 2026</strong>. The weekly and daily charts are shown together, with the follow-through included.</p>
 <p class="muted">No market-cap cutoff. Not every winner produced a qualifying breakout. 71 have a daily breakout candidate; the rest show daily context, not a setup label. <a href="#method">Screen and data notes</a></p>
-<section class="panel" id="study" aria-labelledby="study-title">
-<div class="summary"><h2 id="study-title" tabindex="-1"></h2><strong id="study-return"></strong><a class="jump" href="#ranking">Jump to ranking ↓</a></div>
-<p id="study-context"></p><div id="study-facts" class="stock-facts"></div>
-<div class="chartOptions"><button type="button" id="weekly" aria-pressed="true">Weekly · 3 years</button><button type="button" id="daily" aria-pressed="false">Daily study</button><button type="button" id="reveal" aria-expanded="false" hidden>Reveal later sessions</button></div>
-<p class="legend muted" id="plot-title"></p><div class="chart" id="plot"></div><p class="muted" id="later-info" aria-live="polite"></p>
-<div class="links"><a id="yahoo" target="_blank" rel="noopener noreferrer">Yahoo Finance price history</a><a id="tradingview" target="_blank" rel="noopener noreferrer">Open chart in TradingView</a></div>
+<section class="panel" aria-labelledby="ranking-title">
+<div class="screen"><h2 id="ranking-title">Weekly and daily charts</h2><label for="ticker">Search:</label><input id="ticker" type="search" placeholder="Ticker, company, sector or industry"><span id="found" class="muted" role="status"></span><a href="./3-year-winners.csv" download>Download CSV</a></div>
+<p class="links"><a href="#ranking">Jump to ranked table ↓</a></p><div id="winner-cards"></div>
 </section>
-<section class="panel" id="ranking" aria-labelledby="ranking-title">
-<div class="screen"><h2 id="ranking-title">The ranking</h2><label for="ticker">Search:</label><input id="ticker" type="search" placeholder="Ticker, company, sector or industry"><span id="found" class="muted" role="status"></span><a href="./3-year-winners.csv" download>Download CSV</a></div>
+<section class="panel" id="ranking" aria-labelledby="ranked-table-title"><h2 id="ranked-table-title">Ranked table</h2>
 <div class="grid"><table><thead><tr><th scope="col">Rank</th><th scope="col">Ticker</th><th scope="col">Company</th><th scope="col" class="gain">3-year gain</th><th scope="col" class="class-col">Sector</th><th scope="col" class="class-col">Industry</th><th scope="col" class="setup-col">Daily study</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 <section id="method" class="method"><h2>What this screen measures</h2>
 <p><strong>Universe:</strong> Started with the first 325 candidates in the <a href="https://www.tradingview.com/support/solutions/43000636536-how-is-performance-calculated-in-the-screener/" target="_blank" rel="noopener noreferrer">TradingView three-year performance screen</a> for Nasdaq, NYSE and NYSE American common equities. Ranked the 287 candidates that passed checks against the <a href="https://help.yahoo.com/kb/finance/historical-prices-adjusted-close-sln2311.html" target="_blank" rel="noopener noreferrer">Yahoo Finance daily series</a>. No OTC, funds, preferred shares, short histories or unverified endpoint prices. Eligibility is based on current listings, not an exhaustive point-in-time exchange census; ticker changes and missing vendor data can affect coverage. 0 screened common shares did not return usable history files. GORO is excluded: the same ticker was taken over by a different issuer after a <a href="https://www.sec.gov/Archives/edgar/data/1160791/000110465926084745/tm2620533d2_8k.htm" target="_blank" rel="noopener noreferrer">July 2026 merger</a>.</p>
 <p><strong>Classifications:</strong> Sector and industry labels follow TradingView’s taxonomy.</p><p><strong>Ranking:</strong> December 18 close divided by the close exactly three calendar years earlier, minus one. USD prices are split-adjusted; dividends are excluded. The weekly candles show weekly open, high, low and close with summed volume. The vertical price axis is logarithmic.</p>
-<p><strong>Daily candidate:</strong> First matching day in the window: close above the prior 15-session high by no more than 18%, close above that day’s open, prior range no wider than 18% measured high vs. low, at least a 30% rise from the earlier 45-session low to the pivot, 10-day SMA above the 20-day SMA, and breakout volume at least 1.5× the prior 20-session median. Daily charts show up to 45 earlier sessions and reveal up to 15 later sessions. If no bar qualifies, the chart shows the final 60 sessions instead.</p>
+<p><strong>Daily candidate:</strong> First matching day in the window: close above the prior 15-session high by no more than 18%, close above that day’s open, prior range no wider than 18% measured high vs. low, at least a 30% rise from the earlier 45-session low to the pivot, 10-day SMA above the 20-day SMA, and breakout volume at least 1.5× the prior 20-session median. Daily charts show up to 45 earlier sessions and up to 15 later sessions. If no bar qualifies, the chart shows the final 60 sessions instead.</p>
 <p><strong>Interpretation:</strong> These rules find examples to study, not trades by Qullamaggie or a reproduction of his discretionary criteria. Picking stocks after knowing which ones won creates hindsight and survivorship bias. This is not a backtest or a recommendation.</p></section>
 </main><script>
 'use strict';
@@ -34,12 +38,39 @@ const $=id=>document.getElementById(id);
 const pct=x=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2,minimumFractionDigits:2}).format(x)+'%';
 const money=x=>'$'+new Intl.NumberFormat('en-US',{maximumSignificantDigits:5}).format(x);
 const esc=x=>String(x).replace(/[&<>"']/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[z]);
-let item=data[0],mode='weekly',shown=false;
+const stockObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const en of entries)if(en.isIntersecting){stockObserver.unobserve(en.target);drawPair(en.target);}
+},{rootMargin:'900px 0px'}):null;
+const svgCache=new Map();
+function drawPair(article){
+ const c=data[Number(article.dataset.rank)-1];
+ const specs=[[c.w,true,false],[c.d,false,Boolean(c.p)]];
+ article.querySelectorAll('img').forEach((img,i)=>{
+  const key=c.i+'-'+i;
+  if(!svgCache.has(key)){
+   const svg=graph(c,...specs[i]).replace('xmlns="http://www.w3.org/2000/svg">','xmlns="http://www.w3.org/2000/svg"><style>text{fill:#b6c5d8;font:16px system-ui,sans-serif}</style>');
+   svgCache.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+  }
+  img.src=svgCache.get(key);
+ });
+}
+function renderPairs(found){
+ stockObserver?.disconnect();
+ $('winner-cards').innerHTML=found.map(c=>`<article class="winner-case" id="winner-${c.i}" data-rank="${c.i}">
+ <div class="summary"><h3>#${c.i} ${esc(c.t)} · ${esc(c.n)}</h3><strong class="gain">+${pct(c.r)}</strong></div>
+ <p class="stock-facts"><span><b>Sector:</b> ${esc(c.s)}</span><span><b>Industry:</b> ${esc(c.j)}</span></p>
+ <div class="winner-pair"><figure><figcaption>Weekly candles and volume · log scale</figcaption><img alt="${esc(c.t)} weekly three-year chart" width="900" height="432"></figure>
+ <figure><figcaption>${c.p?'Daily breakout candidate · '+esc(c.cut)+' · '+esc(c.rv)+'× prior median volume': 'Daily context through '+esc(c.cut)+' · no screen match'}${c.p&&c.more?' · shaded: '+c.more+' later sessions':''}</figcaption><img alt="${esc(c.t)} daily chart" width="900" height="432"></figure></div>
+ <p class="links"><a href="${esc(c.y)}" target="_blank" rel="noopener noreferrer">Price history</a><a href="${esc(c.v)}" target="_blank" rel="noopener noreferrer">TradingView</a></p></article>`).join('');
+ $('winner-cards').querySelectorAll('article').forEach(e=>stockObserver?stockObserver.observe(e):drawPair(e));
+}
+
 function renderRows(){
  const q=$('ticker').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const found=data.filter(c=>q.every(t=>[c.t,c.n,c.s,c.j,c.e].join(' ').toLowerCase().includes(t)));
  $('found').textContent=found.length+' of '+data.length+' stocks';
- $('rows').innerHTML=found.map(c=>`<tr><td>${c.i}</td><td><button type="button" data-rank="${c.i}" aria-label="Study ${esc(c.t)}">${esc(c.t)}</button></td><td class="company">${esc(c.n)}<small class="class-inline"><span>Sector: ${esc(c.s)}</span><span>Industry: ${esc(c.j)}</span></small></td><td class="gain">+${pct(c.r)}</td><td class="class-col">${esc(c.s)}</td><td class="class-col">${esc(c.j)}</td><td class="setup-col">${c.p?'<span class="tag">Breakout candidate</span>':'Daily context'}</td></tr>`).join('');
+ renderPairs(found);
+ $('rows').innerHTML=found.map(c=>`<tr><td>${c.i}</td><td><a href="#winner-${c.i}">${esc(c.t)}</a></td><td class="company">${esc(c.n)}<small class="class-inline"><span>Sector: ${esc(c.s)}</span><span>Industry: ${esc(c.j)}</span></small></td><td class="gain">+${pct(c.r)}</td><td class="class-col">${esc(c.s)}</td><td class="class-col">${esc(c.j)}</td><td class="setup-col">${c.p?'<span class="tag">Breakout candidate</span>':'Daily context'}</td></tr>`).join('');
 }
 function graph(c,series,weekly,revealed){
  const log=weekly, left=82,right=870,top=26,bottom=307,vtop=326,vbottom=390;
@@ -59,26 +90,6 @@ function graph(c,series,weekly,revealed){
  out+='<text x="73" y="340" text-anchor="end">Vol</text></svg>';
  return out;
 }
-function draw(){
- const c=item, isWeek=mode==='weekly', has=Boolean(c.p);
- $('study-title').textContent='#'+c.i+' '+c.t+' · '+c.n;
- $('study-return').textContent='+'+pct(c.r);
- $('study-context').textContent=c.e+' · '+money(c.a)+' → '+money(c.b);
- $('study-facts').innerHTML=`<span><b>Sector:</b> ${esc(c.s)}</span><span><b>Industry:</b> ${esc(c.j)}</span>`;
- $('yahoo').href=c.y;$('tradingview').href=c.v;
- $('weekly').setAttribute('aria-pressed',String(isWeek));$('daily').setAttribute('aria-pressed',String(!isWeek));
- $('reveal').hidden=isWeek||!has||!c.more;$('reveal').setAttribute('aria-expanded',String(shown));
- $('reveal').textContent=shown?'Hide later sessions':'Reveal '+c.more+' later sessions';
- if(isWeek){$('plot-title').textContent='Weekly candles and volume · logarithmic price scale';$('plot').innerHTML=graph(c,c.w,true,false);$('later-info').textContent='';return;}
- $('plot-title').textContent=has?'Daily candidate · '+c.cut+' · '+c.rv+'× prior median volume':'Recent daily context through '+c.cut+' · no screen match';
- const series=has&&!shown?c.d.slice(0,c.d.length-c.more):c.d;
- $('plot').innerHTML=graph(c,series,false,shown);
- $('later-info').textContent=has?(shown?'Shaded area: next '+c.more+' sessions. All bars are historical.':c.more?'Mark where the setup would invalidate before revealing later sessions.':'No later sessions within the study window.'):'No historical bar met this study’s full rule. This is not a claim that there were no discretionary breakout setups.';
-}
 $('ticker').addEventListener('input',renderRows);
-$('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-rank]');if(!b)return;item=data[Number(b.dataset.rank)-1];mode='weekly';shown=false;draw();$('study').scrollIntoView();$('study-title').focus({preventScroll:true});});
-$('weekly').addEventListener('click',()=>{mode='weekly';shown=false;draw();});
-$('daily').addEventListener('click',()=>{mode='daily';shown=false;draw();});
-$('reveal').addEventListener('click',()=>{shown=!shown;draw();});
-renderRows();draw();
+renderRows();
 </script></body></html>

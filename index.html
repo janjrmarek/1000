@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="charlie-data.js?v=1" defer></script>
 <script src="uploaded-data.js?v=1" defer></script>
-<script src="app.js?v=sticky-toolbar" defer></script>
+<script src="app.js?v=all-charts" defer></script>
 <style>
 .source-control{min-width:min(100%,190px);max-width:240px}
 .source-control select{width:100%;font:inherit}
@@ -29,6 +29,24 @@
  #fieldbook-toolbar .jump-links a{padding:.28rem .15rem;font-size:.78rem}
  #fieldbook-toolbar .search{max-width:none;width:100%}
 }
+
+#cards,#failed-cards,#community-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.case-open{padding:clamp(.65rem,2vw,1.1rem);border:1px solid var(--line);background:var(--panel);border-radius:.65rem;min-width:0;align-self:start}
+.case-open.has-follow{grid-column:1/-1}
+.case-open h3{margin:0;font-size:1.45rem}
+.case-open header{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.case-open .case-meta,.case-open figcaption{color:var(--muted);font-size:.86rem}
+.case-open .case-prompt{margin:.5rem 0 .85rem}
+.case-open .case-panels{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.case-open.has-follow .case-panels{grid-template-columns:repeat(2,minmax(0,1fr))}
+.case-open figure{margin:.4rem 0 1rem}
+.case-open figure img{display:block;width:100%;height:auto;border-radius:.35rem;background:var(--panel2)}
+.case-open figure img:not([src]){aspect-ratio:16/9}
+.case-open figure a{display:block}
+.case-open figcaption{margin-top:.3rem}
+.case-open .credit{margin:.4rem 0 .7rem;overflow-wrap:anywhere}
+.case-open .outcome p{margin:.4rem 0}
+@media(max-width:700px){#cards,#failed-cards,#community-cards,.case-open.has-follow .case-panels{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -46,7 +64,7 @@
   <section class="hero">
     <p class="kicker">HISTORICAL SETUPS / 1999–2026</p>
     <h1>Breakout <span>Fieldbook</span></h1>
-    <p class="intro">Study the setup first. Then reveal the rest of the chart sequence. Study Qullamaggie’s original examples, independently annotated failures, and charts shared by other traders.</p>
+    <p class="intro">Browse complete chart sequences, Qullamaggie’s original examples, independently annotated failures, and charts shared by other traders.</p>
   </section>
   <section id="case-library" aria-label="Find and filter setups">
     <div class="controls">
@@ -55,9 +73,7 @@
     </div>
     <div id="episodic-pivot-lesson" class="ledger"><h2>Case library</h2><p id="count" role="status"></p></div>
     <div id="cards" class="cards"></div>
-    <p id="upload-more-wrap" hidden><button id="upload-more" class="secondary" type="button">Show more uploaded charts</button></p>
     <p id="upload-description" class="credit" hidden>Historical screenshots from the uploaded batch. Dates follow the file labels; charts may include later price action. Inclusion does not establish that Qullamaggie traded the setup.</p>
-    <p id="case-more-wrap" hidden><button id="case-more" class="secondary" type="button">Show more cases</button></p>
     <p id="charlie-description" class="credit" hidden>Historical setup charts collected by <a href="https://puzzled-savory-63c.notion.site/eec50803b0ab4d02af7a66b816af51a3?v=8f130adc15a4451694742c6eca9f4926">@traderCharlieM</a>. Ticker, date and setup tags follow the original database. These are selected examples, not a trade log or backtest.</p>
     <section id="ep-lesson-notes" aria-labelledby="vxf-title" style="margin-top:1.5rem">
       <h3 id="vxf-title">2021 episodic pivot lesson notes and VXF benchmark</h3>
@@ -84,21 +100,13 @@
   </section>
   <section id="three-year-winners" class="community-section" aria-labelledby="three-year-title" style="margin:2.4rem 0">
     <h2 id="three-year-title">Top 100 three-year winners</h2>
-    <p>Ranked U.S.-listed stocks from December 2023 to December 2026. Browse all 100 weekly and daily charts, including 71 breakout candidates with later sessions you can reveal.</p>
+    <p>Ranked U.S.-listed stocks from December 2023 to December 2026. Browse all 100 weekly and daily charts, including 71 breakout candidates with their follow-through shown.</p>
     <p><a href="./3-year-winners.html">Open full-page view</a> · <a href="./3-year-winners.csv" download>Download ranking CSV</a></p>
-    <iframe id="winners-frame" src="./3-year-winners.html?view=classifications" loading="lazy" title="Three-year winners: ranking and interactive charts"></iframe>
+    <iframe id="winners-frame" src="./3-year-winners.html?view=all-charts" loading="lazy" title="Three-year winners: ranking and interactive charts"></iframe>
     <noscript><p>Open the full-page view to use the interactive charts.</p></noscript>
   </section>
   <footer><p>Original setup charts: <a href="https://qullamaggie.com/my-3-timeless-setups-that-have-made-me-tens-of-millions/" target="_blank" rel="noopener noreferrer">Qullamaggie’s setup lesson</a>. Historical teaching examples, not a representative sample or a backtest. Some original opening charts already show part of the move. Failed-breakout charts are drawn from historical daily prices and volume. Community cases link to their original discussions or slides.</p></footer>
 </main>
-<dialog id="detail" aria-labelledby="case-title">
-  <div class="detail-head"><div><p id="case-meta" class="kicker"></p><h2 id="case-title"></h2></div><button id="close" class="secondary" aria-label="Close study view">Close</button></div>
-  <p id="prompt" class="prompt"></p>
-  <div id="initial"></div>
-  <button id="reveal" class="primary" aria-expanded="false" aria-controls="follow">Reveal later charts</button>
-  <div id="follow" hidden></div>
-  <div class="detail-foot"><button id="prev" class="secondary">Previous case</button><button id="next" class="secondary">Next case</button></div>
-</dialog>
 <script>
 (() => {
   const toolbar = document.getElementById('fieldbook-toolbar');
