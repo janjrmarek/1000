@@ -67,7 +67,7 @@ function renderCharlieCharts(c,container){
 const src = i => typeof i === 'string' && (i.startsWith('https://qullamaggie.com/wp-content/uploads/2021/11/')||i.startsWith('https://fewmoredays.io/wp-content/uploads/2023/02/word-image-5818-')) ? i : embeddedRedditCharts[i] || 'charts/' + (typeof i === 'number' ? String(i).padStart(2,'0') + '.png' : i);
 const esc = str => String(str).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 $('community').querySelector('p').textContent = 'Public examples from traders and educators. Reddit cards link to their source and distinguish watchlist ideas, chart reconstructions and self-reported trades. Inclusion does not mean Qullamaggie traded or endorsed the setup.';
-$('community-cards').insertAdjacentHTML('afterend', "<details style=\"margin:1.2rem 0\"><summary>More r/qullamaggie threads reviewed</summary><p>These have useful discussion but no verified matching chart sequence here. This is a curated index, not a complete subreddit archive.</p><ul><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1058cd5/\" target=\"_blank\" rel=\"noopener noreferrer\">PDSB / EVER / HLX, 2023</a> · Watchlist discussion; the PDSB level was a watch, not a reported trade.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1d75je1/\" target=\"_blank\" rel=\"noopener noreferrer\">NVAX, 2024</a> · A high-volume flag discussion, including early shakeouts.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1dtjuka/\" target=\"_blank\" rel=\"noopener noreferrer\">BOOT, 2024</a> · A watchlist submission with a chart in the thread.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1dzy646/\" target=\"_blank\" rel=\"noopener noreferrer\">GATO, 2024</a> · A historical exercise; the contributor did not report taking the trade.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1mdty73/\" target=\"_blank\" rel=\"noopener noreferrer\">QS, 2025</a> · An episodic-pivot discussion focused on the Cobra separator catalyst.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1szt3mo/\" target=\"_blank\" rel=\"noopener noreferrer\">RKLB / CRWV / IREN / MU, 2026</a> · An April rally discussion with self-reported exits, not a verified trade log.</li></ul></details>");
+$('community-cards').insertAdjacentHTML('afterend', "<section aria-labelledby=\"community-threads-title\" style=\"margin:1.2rem 0\"><h3 id=\"community-threads-title\">More r/qullamaggie threads reviewed</h3><p>These have useful discussion but no verified matching chart sequence here. This is a curated index, not a complete subreddit archive.</p><ul><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1058cd5/\" target=\"_blank\" rel=\"noopener noreferrer\">PDSB / EVER / HLX, 2023</a> · Watchlist discussion; the PDSB level was a watch, not a reported trade.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1d75je1/\" target=\"_blank\" rel=\"noopener noreferrer\">NVAX, 2024</a> · A high-volume flag discussion, including early shakeouts.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1dtjuka/\" target=\"_blank\" rel=\"noopener noreferrer\">BOOT, 2024</a> · A watchlist submission with a chart in the thread.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1dzy646/\" target=\"_blank\" rel=\"noopener noreferrer\">GATO, 2024</a> · A historical exercise; the contributor did not report taking the trade.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1mdty73/\" target=\"_blank\" rel=\"noopener noreferrer\">QS, 2025</a> · An episodic-pivot discussion focused on the Cobra separator catalyst.</li><li><a href=\"https://www.reddit.com/r/qullamaggie/comments/1szt3mo/\" target=\"_blank\" rel=\"noopener noreferrer\">RKLB / CRWV / IREN / MU, 2026</a> · An April rally discussion with self-reported exits, not a verified trade log.</li></ul></section>");
 const plural = (n, one, many) => n === 1 ? one : many;
 groups.forEach((name,i)=>{
  if(i===8&&!cases.some(c=>c.type===8))return;
@@ -101,11 +101,10 @@ function render(){
   return `<button class="card" type="button" data-case="${esc(c.start)}" aria-label="Study ${esc(c.ticker)}, ${esc(c.date||c.year)}, ${esc((c.charlie?c.kind:groups[c.type])+(c.variant?' · source version '+c.variant:''))}"><span class="card-top"><span class="symbol">${esc(c.ticker)}</span><span class="year">${esc(c.date||c.year)}</span></span>${thumb}<span class="card-bottom"><span>${esc((c.epLesson?'EP · 2021 lesson':c.kind||groups[c.type])+(c.variant?' · v'+c.variant.split(' ')[0]:''))}</span><span class="action">${c.charlie?'@traderCharlieM':c.fmd?'FewMoreDays':c.uploaded?'Uploaded chart':'Study setup'}</span></span></button>`;
  }
  library.innerHTML=visible.filter(c=>c.type<5||c.charlie||c.fmd||c.uploaded).map(card).join('');
- $('ep-lesson-notes').hidden=!visible.some(c=>c.epLesson);
  $('failed-cards').innerHTML=visible.filter(c=>c.type===5).map(card).join('');
  $('community-cards').innerHTML=visible.filter(c=>c.type===6).map(card).join('');
- $('community').hidden=!visible.some(c=>c.type===6);
- $('failed').hidden=!visible.some(c=>c.type===5);
+ $('community-empty').hidden=visible.some(c=>c.type===6);
+ $('failed-empty').hidden=visible.some(c=>c.type===5);
  $('empty').hidden=!!visible.length;
 }
 function figure(c,i,label){
@@ -165,7 +164,12 @@ function openCard(e){
 library.addEventListener('click',openCard);
 $('failed-cards').addEventListener('click',openCard);
 $('community-cards').addEventListener('click',openCard);
-query.addEventListener('input',refreshResults);
+query.addEventListener('input',()=>{
+ refreshResults();
+ const top=$('case-library').getBoundingClientRect().top;
+ if(top < $('fieldbook-toolbar').getBoundingClientRect().bottom - 40 || top > window.innerHeight * .55)
+  $('case-library').scrollIntoView({block:'start'});
+});
 sourceFilter.addEventListener('change',()=>{group=0;refreshResults();});
 $('upload-more').addEventListener('click',()=>{
  const firstNew=library.querySelectorAll('[data-case^="upload-"]').length;
