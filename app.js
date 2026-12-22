@@ -33,13 +33,14 @@ groups.forEach((name,i)=>{
 });
 function render(){
  const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
- visible=cases.filter(c=>(!group||c.type===group)&&terms.every(t=>[c.ticker,c.aka,c.year,c.date,c.kind,c.credit,c.sector,c.industry,groups[c.type]].join(' ').toLowerCase().includes(t)));
+ visible=cases.filter(c=>(!group||c.type===group)&&terms.every(t=>[c.ticker,c.aka,c.year,c.date,c.kind,c.credit,c.sector,c.industry,groups[c.type],c.epLesson?'2021 lesson':''].join(' ').toLowerCase().includes(t)));
+ const section=c=>c.type<5?0:c.type;
+ visible.sort((a,b)=>section(a)-section(b));
  [...filters.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===group)));
  $('count').textContent=visible.length+' '+plural(visible.length,'case','cases');
- const card=c=>`<button class="card" type="button" data-case="${c.start}" aria-label="Study ${esc(c.ticker)}, ${esc(c.date||c.year)}, ${esc(groups[c.type])}"><span class="card-top"><span class="symbol">${esc(c.ticker)}</span><span class="year">${esc(c.date||c.year)}</span></span><img class="thumb" src="${esc(src(c.start))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="card-bottom"><span>${esc(c.kind||groups[c.type])}</span><span class="action">Study setup</span></span></button>`;
- library.innerHTML=visible.filter(c=>c.type<5&&!c.epLesson).map(card).join('');
- $('ep-lesson-cards').innerHTML=visible.filter(c=>c.epLesson).map(card).join('');
- $('episodic-pivot-lesson').hidden=!visible.some(c=>c.epLesson);
+ const card=c=>`<button class="card" type="button" data-case="${c.start}" aria-label="Study ${esc(c.ticker)}, ${esc(c.date||c.year)}, ${esc(groups[c.type])}"><span class="card-top"><span class="symbol">${esc(c.ticker)}</span><span class="year">${esc(c.date||c.year)}</span></span><img class="thumb" src="${esc(src(c.start))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="card-bottom"><span>${esc(c.epLesson?'EP · 2021 lesson':c.kind||groups[c.type])}</span><span class="action">Study setup</span></span></button>`;
+ library.innerHTML=visible.filter(c=>c.type<5).map(card).join('');
+ $('ep-lesson-notes').hidden=!visible.some(c=>c.epLesson);
  $('failed-cards').innerHTML=visible.filter(c=>c.type===5).map(card).join('');
  $('community-cards').innerHTML=visible.filter(c=>c.type===6).map(card).join('');
  $('community').hidden=!visible.some(c=>c.type===6);
@@ -83,7 +84,6 @@ function openCard(e){
 }
 library.addEventListener('click',openCard);
 $('failed-cards').addEventListener('click',openCard);
-$('ep-lesson-cards').addEventListener('click',openCard);
 $('community-cards').addEventListener('click',openCard);
 query.addEventListener('input',render);
 $('close').addEventListener('click',()=>detail.close());
